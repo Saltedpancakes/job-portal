@@ -1,0 +1,58 @@
+body {
+    margin: 0;
+    padding: 0;
+    background: url('job-bg.jpg') no-repeat center center/cover;
+    font-family: Arial, sans-serif;
+}
+
+.auth-container {
+    width: 350px;
+    margin: 120px auto;
+    padding: 25px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+}
+
+.select-box {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.select-box button {
+    width: 48%;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: bold;
+    background: #004aad;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form.hidden { display: none; }
+
+.form input {
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+}
+
+.form button {
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 16px;
+    background: #0099ff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}

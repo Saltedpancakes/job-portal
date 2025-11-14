@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Job Portal | Auth</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="auth-container">
+
+  <!-- Selection Buttons -->
+  <div class="select-box">
+    <button id="showSignup">Signup</button>
+    <button id="showLogin">Login</button>
+  </div>
+
+  <!-- Signup Form -->
+  <form id="signupForm" class="form hidden" onsubmit="signup(event)">
+    <h2>Create Account</h2>
+    <input type="text" id="signupName" placeholder="Full Name" required>
+    <input type="email" id="signupEmail" placeholder="Email" required>
+    <input type="password" id="signupPassword" placeholder="Password" required>
+    <button type="submit">Signup</button>
+  </form>
+
+  <!-- Login Form -->
+  <form id="loginForm" class="form hidden" onsubmit="login(event)">
+    <h2>Welcome Back</h2>
+    <input type="email" id="loginEmail" placeholder="Email" required>
+    <input type="password" id="loginPassword" placeholder="Password" required>
+    <button type="submit">Login</button>
+    <p><a href="#" id="forgotLink">Forgot Password?</a></p>
+  </form>
+
+  <!-- Forgot Password Form -->
+  <form id="forgotForm" class="form hidden" onsubmit="sendOTP(event)">
+    <h2>Forgot Password</h2>
+    <input type="email" id="forgotEmail" placeholder="Enter your registered Email" required>
+    <button type="submit">Send OTP</button>
+  </form>
+
+  <!-- Verify OTP Form -->
+  <form id="verifyForm" class="form hidden" onsubmit="verifyOTP(event)">
+    <h2>Enter OTP</h2>
+    <input type="text" id="otpInput" placeholder="Enter OTP" required>
+    <button type="submit">Verify OTP</button>
+  </form>
+
+  <!-- Reset Password Form -->
+  <form id="resetForm" class="form hidden" onsubmit="resetPassword(event)">
+    <h2>Reset Password</h2>
+    <input type="password" id="newPassword" placeholder="New Password" required>
+    <button type="submit">Reset Password</button>
+  </form>
+
+</div>
+
+<script>
+const showSignup = document.getElementById("showSignup");
+const showLogin = document.getElementById("showLogin");
+const forgotLink = document.getElementById("forgotLink");
+
+showSignup.onclick = () => { showForm("signup"); }
+showLogin.onclick = () => { showForm("login"); }
+forgotLink.onclick = () => { showForm("forgot"); }
+
+function showForm(form) {
+  ["signupForm","loginForm","forgotForm","verifyForm","resetForm"].forEach(f=>{
+    document.getElementById(f).classList.add("hidden");
+  });
+  document.getElementById(form+"Form").classList.remove("hidden");
+}
+
+// -------------------------
+// SIGNUP
+// -------------------------
+async function signup(e) {
+  e.preventDefault();
+  const name = document.getElementById("signupName").value;
+  const email = document.getElementById("signupEmail").value;
+  const password = document.getElementById("signupPassword").value;
+
+  const res = await fetch("http://localhost:5000/api/signup", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({name,email,password})
+  });
+  const data = await res.json();
+  alert(data.message);
+  if(res.status===201) window.location.href="welcome.html";
+}
+
+// -------------------------
+// LOGIN
+// -------------------------
+async function login(e) {
+  e.preventDefault();
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+
+  const res = await fetch("http://localhost:5000/api/login", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({email,password})
+  });
+  const data = await res.json();
+  alert(data.message || ("Welcome "+(data.user?.name||"")));
+  if(res.status===200) window.location.href="welcome.html";
+}
+
+// -------------------------
+// FORGOT PASSWORD → SEND OTP
+// -------------------------
+async function sendOTP(e){
+  e.preventDefault();
+  const email = document.getElementById("forgotEmail").value;
+  const res = await fetch("http://localhost:5000/api/forgot-password",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({email})
+  });
+  const data = await res.json();
+  alert(data.message);
+  if(res.status===200){
+    window.localStorage.setItem("resetEmail", email);
+    showForm("verify");
+  }
+}
+
+// -------------------------
+// VERIFY OTP
+// -------------------------
+async function verifyOTP(e){
+  e.preventDefault();
+  const otp = document.getElementById("otpInput").value;
+  const email = window.localStorage.getItem("resetEmail");
+
+  const res = await fetch("http://localhost:5000/api/verify-otp",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({email,otp})
+  });
+  const data = await res.json();
+  alert(data.message);
+  if(res.status===200){
+    showForm("reset");
+  }
+}
+
+// -------------------------
+// RESET PASSWORD
+// -------------------------
+async function resetPassword(e){
+  e.preventDefault();
+  const newPassword = document.getElementById("newPassword").value;
+  const email = window.localStorage.getItem("resetEmail");
+
+  const res = await fetch("http://localhost:5000/api/reset-password",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({email,newPassword})
+  });
+  const data = await res.json();
+  alert(data.message);
+  if(res.status===200){
+    showForm("login");
+  }
+}
+</script>
+
+</body>
+</html>

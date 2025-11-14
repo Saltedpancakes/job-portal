@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome</title>
+</head>
+<body>
+    <h1>Welcome <span id="userName"></span>!</h1>
+
+    <script>
+        // Get username from localStorage
+        const name = localStorage.getItem("username") || "Guest";
+        document.getElementById("userName").innerText = name;
+    </script>
+</body>
+</html>
